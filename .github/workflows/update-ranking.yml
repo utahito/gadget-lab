@@ -1,0 +1,25 @@
+name: Update Ranking Weekly
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # 毎週月曜0時(UTC)に実行
+  workflow_dispatch:       # 手動実行も可能
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update last-modified date in index
+        run: |
+          DATE=$(date '+%Y年%m月%d日')
+          sed -i "s/今週のおすすめランキング/今週のおすすめランキング（${DATE}更新）/" index.html
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "chore: weekly ranking update"
+          git push
